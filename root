@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debat Nabil</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #111; color: #fff; text-align: center; padding: 20px; }
+  h1 { color: #00ffff; }
+  input, button { margin: 8px; padding: 8px; font-size: 16px; }
+  .side { font-size: 24px; margin: 10px 0; }
+  .red { color: #ff4d4d; }
+  .blue { color: #4da6ff; }
+  #timer { font-size: 48px; margin: 20px 0; }
+  #status { font-size: 20px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<h1>Debat Nabil</h1>
+
+<label>Nama Blue Side: <input id="blueName" placeholder="Tim Biru"></label><br>
+<label>Nama Red Side: <input id="redName" placeholder="Tim Merah"></label><br>
+<label>Waktu Blue Side (menit): <input id="blueTime" type="number" value="5"></label><br>
+<label>Waktu Red Side (menit): <input id="redTime" type="number" value="5"></label><br>
+<label>Waktu Debat Bebas (menit): <input id="freeTime" type="number" value="10"></label><br>
+
+<button onclick="startDebate()">Mulai Debat</button>
+
+<div id="status"></div>
+<div id="timer">00:00</div>
+
+<!-- Suara -->
+<audio id="soundArgumen" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+<audio id="soundBebas" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg"></audio>
+
+<script>
+let timerDisplay = document.getElementById('timer');
+let statusDisplay = document.getElementById('status');
+let soundArgumen = document.getElementById('soundArgumen');
+let soundBebas = document.getElementById('soundBebas');
+let timer;
+let phase = 0; // 0=blue, 1=red, 2=free
+let times = [];
+let currentTime = 0;
+
+function startDebate() {
+  const blue = parseInt(document.getElementById('blueTime').value) * 60;
+  const red = parseInt(document.getElementById('redTime').value) * 60;
+  const free = parseInt(document.getElementById('freeTime').value) * 60;
+  times = [blue, red, free];
+  phase = 0;
+  startPhase();
+}
+
+function startPhase() {
+  clearInterval(timer);
+  currentTime = times[phase];
+  let phaseText = phase === 0 ? 
+    `Giliran: <span class='blue'>${document.getElementById('blueName').value || "Blue Side"}</span>` :
+    phase === 1 ?
+    `Giliran: <span class='red'>${document.getElementById('redName').value || "Red Side"}</span>` :
+    `Debat Bebas Dimulai!`;
+  statusDisplay.innerHTML = phaseText;
+  updateTimerDisplay();
+  timer = setInterval(countdown, 1000);
+}
+
+function countdown() {
+  if (currentTime <= 0) {
+    clearInterval(timer);
+
+    // Mainkan suara berdasarkan fase
+    if (phase < 2) {
+      soundArgumen.play(); // Suara habis argumen
+      phase++;
+      startPhase();
+    } else {
+      soundBebas.play(); // Suara akhir debat bebas
+      statusDisplay.innerHTML = "<strong>Debat Selesai!</strong>";
+      timerDisplay.innerText = "00:00";
+    }
+    return;
+  }
+  currentTime--;
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  let m = Math.floor(currentTime / 60);
+  let s = currentTime % 60;
+  timerDisplay.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+</script>
+</body>
+</html>
